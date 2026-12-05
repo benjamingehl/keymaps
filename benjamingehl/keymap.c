@@ -111,22 +111,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef RGB_MATRIX_ENABLE
 void keyboard_post_init_user(void) {
     rgb_matrix_enable_noeeprom();
-    rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
-    rgb_matrix_sethsv_noeeprom(23, 255, 255);
+    rgb_matrix_mode_noeeprom(RGB_MATRIX_DEFAULT_MODE);
+    rgb_matrix_sethsv_noeeprom(RGB_MATRIX_DEFAULT_HUE, RGB_MATRIX_DEFAULT_SAT, RGB_MATRIX_DEFAULT_VAL);
 }
 
 void set_fn_led_overlay(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state);
 
-    HSV current_hsv = rgb_matrix_get_hsv();
-    HSV fn_hsv = {(current_hsv.h + 10) % 256, MIN(current_hsv.s + 50, 255), MIN(current_hsv.v + 50, 255)};
-    RGB fn_rgb = hsv_to_rgb(fn_hsv);
+    hsv_t current_hsv = rgb_matrix_get_hsv();
+    hsv_t fn_hsv = {(current_hsv.h + 10) % 256, MIN(current_hsv.s + 50, 255), MIN(current_hsv.v + 50, 255)};
+    rgb_t fn_rgb = hsv_to_rgb(fn_hsv);
 
     for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
         for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
             uint8_t index = g_led_config.matrix_co[row][col];
 
-            if (index >= led_min && index <= led_max && index != NO_LED &&
+            if (index >= led_min && index < led_max && index != NO_LED &&
             keymap_key_to_keycode(layer, (keypos_t){col,row}) > KC_TRNS) {
                 rgb_matrix_set_color(index, fn_rgb.r, fn_rgb.g, fn_rgb.b);
             }
